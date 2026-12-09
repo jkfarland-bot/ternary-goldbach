@@ -75,13 +75,53 @@ private theorem at_sqrt (t : Nat → Step) (i l r : Nat) (h : t i = ⟨.sqrt, l,
   conv => lhs; rw [expression]
   simp [h, hl, ha, Tag.code, OpCode.expr]
 
-private def e0 : MathExpr := MathExpr.rational (ScaledGrid.rational (0 : Int))
-private theorem p0 : expression tape.fetch 0 = e0 :=
-  at_literal tape.fetch 0 0 0 (0 : Int) (by rfl)
+private theorem formula_binary_congr {code : OpCode} {a b c d : MathExpr}
+    (ha : a = c) (hb : b = d) :
+    MathExpr.binary code a b = MathExpr.binary code c d :=
+  congrArg₂ (MathExpr.binary code) ha hb
 
-private def e1 : MathExpr := MathExpr.rational (ScaledGrid.rational (18268770466636286477546060408953537745699156787200000000000000000000 : Int))
+private theorem formula_unary_congr {code : OpCode} {a b : MathExpr} (h : a = b) :
+    MathExpr.unary code a = MathExpr.unary code b :=
+  congrArg (MathExpr.unary code) h
+
+private theorem formula_rational_congr {a b : ℚ} (h : a = b) :
+    MathExpr.rational a = MathExpr.rational b :=
+  congrArg MathExpr.rational h
+
+private theorem scaled_literal_fraction (z a b : Int) (hb : b ≠ 0)
+    (hcross : z * b = a * ScaledGrid.scale) :
+    ScaledGrid.rational z = (a : ℚ) / (b : ℚ) := by
+  have hs : ScaledGrid.scale ≠ 0 := by decide
+  rw [ScaledGrid.rational, ← Rat.divInt_eq_div z ScaledGrid.scale, ← Rat.divInt_eq_div a b]
+  exact (Rat.divInt_eq_divInt_iff hs hb).2 hcross
+
+local syntax "certify_profile_formula" : tactic
+
+local macro_rules
+  | `(tactic| certify_profile_formula) => `(tactic|
+      as_aux_lemma =>
+        first
+        | apply formula_binary_congr <;> certify_profile_formula
+        | apply formula_unary_congr <;> certify_profile_formula
+        | apply formula_rational_congr
+          as_aux_lemma => decide +kernel
+        | rfl
+        | conv_rhs =>
+            rw [MathExpr.power]
+            simp (config := { decide := true }) only
+              [Nat.reduceAdd, Nat.reduceDiv, Nat.reduceMod, ite_eq_left, ite_eq_right,
+                dite_eq_left, dite_eq_right]
+          certify_profile_formula)
+
+private def e0 : MathExpr := MathExpr.rational ((0 : ℚ) / (1 : ℚ))
+private theorem p0 : expression tape.fetch 0 = e0 :=
+  (at_literal tape.fetch 0 0 0 (0 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (0 : Int) (0 : Int) (1 : Int) (by decide) (by decide)))
+
+private def e1 : MathExpr := MathExpr.rational ((2 : ℚ) / (1 : ℚ))
 private theorem p1 : expression tape.fetch 1 = e1 :=
-  at_literal tape.fetch 1 0 0 (18268770466636286477546060408953537745699156787200000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 1 0 0 (18268770466636286477546060408953537745699156787200000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (18268770466636286477546060408953537745699156787200000000000000000000 : Int) (2 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e2 : MathExpr := MathExpr.pi
 private theorem p2 : expression tape.fetch 2 = e2 :=
@@ -95,9 +135,10 @@ private def e4 : MathExpr := MathExpr.unary .sqrt e3
 private theorem p4 : expression tape.fetch 4 = e4 :=
   at_sqrt tape.fetch 4 3 0 (by rfl) (by decide) p3
 
-private def e5 : MathExpr := MathExpr.rational (ScaledGrid.rational (9134385233318143238773030204476768872849578393600000000000000000000 : Int))
+private def e5 : MathExpr := MathExpr.rational ((1 : ℚ) / (1 : ℚ))
 private theorem p5 : expression tape.fetch 5 = e5 :=
-  at_literal tape.fetch 5 0 0 (9134385233318143238773030204476768872849578393600000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 5 0 0 (9134385233318143238773030204476768872849578393600000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (9134385233318143238773030204476768872849578393600000000000000000000 : Int) (1 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e6 : MathExpr := MathExpr.binary .mul e4 e5
 private theorem p6 : expression tape.fetch 6 = e6 :=
@@ -263,13 +304,15 @@ private def e46 : MathExpr := MathExpr.binary .max e45 e0
 private theorem p46 : expression tape.fetch 46 = e46 :=
   at_max tape.fetch 46 45 0 (by rfl) (by decide) p45 (by decide) p0
 
-private def e47 : MathExpr := MathExpr.rational (ScaledGrid.rational (91343852333181432387730302044767688728495783936000000000000000000000 : Int))
+private def e47 : MathExpr := MathExpr.rational ((10 : ℚ) / (1 : ℚ))
 private theorem p47 : expression tape.fetch 47 = e47 :=
-  at_literal tape.fetch 47 0 0 (91343852333181432387730302044767688728495783936000000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 47 0 0 (91343852333181432387730302044767688728495783936000000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (91343852333181432387730302044767688728495783936000000000000000000000 : Int) (10 : Int) (1 : Int) (by decide) (by decide)))
 
-private def e48 : MathExpr := MathExpr.rational (ScaledGrid.rational (20552366774965822287239317960072729963911551385600000000000000000000 : Int))
+private def e48 : MathExpr := MathExpr.rational ((9 : ℚ) / (4 : ℚ))
 private theorem p48 : expression tape.fetch 48 = e48 :=
-  at_literal tape.fetch 48 0 0 (20552366774965822287239317960072729963911551385600000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 48 0 0 (20552366774965822287239317960072729963911551385600000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (20552366774965822287239317960072729963911551385600000000000000000000 : Int) (9 : Int) (4 : Int) (by decide) (by decide)))
 
 private def e49 : MathExpr := MathExpr.binary .mul e5 e16
 private theorem p49 : expression tape.fetch 49 = e49 :=
@@ -531,9 +574,10 @@ private def e113 : MathExpr := MathExpr.binary .max e112 e0
 private theorem p113 : expression tape.fetch 113 = e113 :=
   at_max tape.fetch 113 112 0 (by rfl) (by decide) p112 (by decide) p0
 
-private def e114 : MathExpr := MathExpr.rational (ScaledGrid.rational (27403155699954429716319090613430306618548735180800000000000000000000 : Int))
+private def e114 : MathExpr := MathExpr.rational ((3 : ℚ) / (1 : ℚ))
 private theorem p114 : expression tape.fetch 114 = e114 :=
-  at_literal tape.fetch 114 0 0 (27403155699954429716319090613430306618548735180800000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 114 0 0 (27403155699954429716319090613430306618548735180800000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (27403155699954429716319090613430306618548735180800000000000000000000 : Int) (3 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e115 : MathExpr := MathExpr.binary .mul e114 e16
 private theorem p115 : expression tape.fetch 115 = e115 :=
@@ -655,9 +699,10 @@ private def e144 : MathExpr := MathExpr.binary .max e143 e0
 private theorem p144 : expression tape.fetch 144 = e144 :=
   at_max tape.fetch 144 143 0 (by rfl) (by decide) p143 (by decide) p0
 
-private def e145 : MathExpr := MathExpr.rational (ScaledGrid.rational (36537540933272572955092120817907075491398313574400000000000000000000 : Int))
+private def e145 : MathExpr := MathExpr.rational ((4 : ℚ) / (1 : ℚ))
 private theorem p145 : expression tape.fetch 145 = e145 :=
-  at_literal tape.fetch 145 0 0 (36537540933272572955092120817907075491398313574400000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 145 0 0 (36537540933272572955092120817907075491398313574400000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (36537540933272572955092120817907075491398313574400000000000000000000 : Int) (4 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e146 : MathExpr := MathExpr.binary .mul e145 e16
 private theorem p146 : expression tape.fetch 146 = e146 :=
@@ -779,9 +824,10 @@ private def e175 : MathExpr := MathExpr.binary .max e174 e0
 private theorem p175 : expression tape.fetch 175 = e175 :=
   at_max tape.fetch 175 174 0 (by rfl) (by decide) p174 (by decide) p0
 
-private def e176 : MathExpr := MathExpr.rational (ScaledGrid.rational (45671926166590716193865151022383844364247891968000000000000000000000 : Int))
+private def e176 : MathExpr := MathExpr.rational ((5 : ℚ) / (1 : ℚ))
 private theorem p176 : expression tape.fetch 176 = e176 :=
-  at_literal tape.fetch 176 0 0 (45671926166590716193865151022383844364247891968000000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 176 0 0 (45671926166590716193865151022383844364247891968000000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (45671926166590716193865151022383844364247891968000000000000000000000 : Int) (5 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e177 : MathExpr := MathExpr.binary .mul e176 e16
 private theorem p177 : expression tape.fetch 177 = e177 :=
@@ -903,9 +949,10 @@ private def e206 : MathExpr := MathExpr.binary .max e205 e0
 private theorem p206 : expression tape.fetch 206 = e206 :=
   at_max tape.fetch 206 205 0 (by rfl) (by decide) p205 (by decide) p0
 
-private def e207 : MathExpr := MathExpr.rational (ScaledGrid.rational (54806311399908859432638181226860613237097470361600000000000000000000 : Int))
+private def e207 : MathExpr := MathExpr.rational ((6 : ℚ) / (1 : ℚ))
 private theorem p207 : expression tape.fetch 207 = e207 :=
-  at_literal tape.fetch 207 0 0 (54806311399908859432638181226860613237097470361600000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 207 0 0 (54806311399908859432638181226860613237097470361600000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (54806311399908859432638181226860613237097470361600000000000000000000 : Int) (6 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e208 : MathExpr := MathExpr.binary .mul e207 e16
 private theorem p208 : expression tape.fetch 208 = e208 :=
@@ -1027,9 +1074,10 @@ private def e237 : MathExpr := MathExpr.binary .max e236 e0
 private theorem p237 : expression tape.fetch 237 = e237 :=
   at_max tape.fetch 237 236 0 (by rfl) (by decide) p236 (by decide) p0
 
-private def e238 : MathExpr := MathExpr.rational (ScaledGrid.rational (63940696633227002671411211431337382109947048755200000000000000000000 : Int))
+private def e238 : MathExpr := MathExpr.rational ((7 : ℚ) / (1 : ℚ))
 private theorem p238 : expression tape.fetch 238 = e238 :=
-  at_literal tape.fetch 238 0 0 (63940696633227002671411211431337382109947048755200000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 238 0 0 (63940696633227002671411211431337382109947048755200000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (63940696633227002671411211431337382109947048755200000000000000000000 : Int) (7 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e239 : MathExpr := MathExpr.binary .mul e238 e16
 private theorem p239 : expression tape.fetch 239 = e239 :=
@@ -1151,9 +1199,10 @@ private def e268 : MathExpr := MathExpr.binary .max e267 e0
 private theorem p268 : expression tape.fetch 268 = e268 :=
   at_max tape.fetch 268 267 0 (by rfl) (by decide) p267 (by decide) p0
 
-private def e269 : MathExpr := MathExpr.rational (ScaledGrid.rational (73075081866545145910184241635814150982796627148800000000000000000000 : Int))
+private def e269 : MathExpr := MathExpr.rational ((8 : ℚ) / (1 : ℚ))
 private theorem p269 : expression tape.fetch 269 = e269 :=
-  at_literal tape.fetch 269 0 0 (73075081866545145910184241635814150982796627148800000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 269 0 0 (73075081866545145910184241635814150982796627148800000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (73075081866545145910184241635814150982796627148800000000000000000000 : Int) (8 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e270 : MathExpr := MathExpr.binary .mul e269 e16
 private theorem p270 : expression tape.fetch 270 = e270 :=
@@ -1275,9 +1324,10 @@ private def e299 : MathExpr := MathExpr.binary .max e298 e0
 private theorem p299 : expression tape.fetch 299 = e299 :=
   at_max tape.fetch 299 298 0 (by rfl) (by decide) p298 (by decide) p0
 
-private def e300 : MathExpr := MathExpr.rational (ScaledGrid.rational (82209467099863289148957271840290919855646205542400000000000000000000 : Int))
+private def e300 : MathExpr := MathExpr.rational ((9 : ℚ) / (1 : ℚ))
 private theorem p300 : expression tape.fetch 300 = e300 :=
-  at_literal tape.fetch 300 0 0 (82209467099863289148957271840290919855646205542400000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 300 0 0 (82209467099863289148957271840290919855646205542400000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (82209467099863289148957271840290919855646205542400000000000000000000 : Int) (9 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e301 : MathExpr := MathExpr.binary .mul e300 e16
 private theorem p301 : expression tape.fetch 301 = e301 :=
@@ -1519,9 +1569,10 @@ private def e360 : MathExpr := MathExpr.binary .max e359 e0
 private theorem p360 : expression tape.fetch 360 = e360 :=
   at_max tape.fetch 360 359 0 (by rfl) (by decide) p359 (by decide) p0
 
-private def e361 : MathExpr := MathExpr.rational (ScaledGrid.rational (100478237566499575626503332249244457601345362329600000000000000000000 : Int))
+private def e361 : MathExpr := MathExpr.rational ((11 : ℚ) / (1 : ℚ))
 private theorem p361 : expression tape.fetch 361 = e361 :=
-  at_literal tape.fetch 361 0 0 (100478237566499575626503332249244457601345362329600000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 361 0 0 (100478237566499575626503332249244457601345362329600000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (100478237566499575626503332249244457601345362329600000000000000000000 : Int) (11 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e362 : MathExpr := MathExpr.binary .mul e361 e16
 private theorem p362 : expression tape.fetch 362 = e362 :=
@@ -1643,9 +1694,10 @@ private def e391 : MathExpr := MathExpr.binary .max e390 e0
 private theorem p391 : expression tape.fetch 391 = e391 :=
   at_max tape.fetch 391 390 0 (by rfl) (by decide) p390 (by decide) p0
 
-private def e392 : MathExpr := MathExpr.rational (ScaledGrid.rational (109612622799817718865276362453721226474194940723200000000000000000000 : Int))
+private def e392 : MathExpr := MathExpr.rational ((12 : ℚ) / (1 : ℚ))
 private theorem p392 : expression tape.fetch 392 = e392 :=
-  at_literal tape.fetch 392 0 0 (109612622799817718865276362453721226474194940723200000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 392 0 0 (109612622799817718865276362453721226474194940723200000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (109612622799817718865276362453721226474194940723200000000000000000000 : Int) (12 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e393 : MathExpr := MathExpr.binary .mul e392 e16
 private theorem p393 : expression tape.fetch 393 = e393 :=
@@ -1767,9 +1819,10 @@ private def e422 : MathExpr := MathExpr.binary .max e421 e0
 private theorem p422 : expression tape.fetch 422 = e422 :=
   at_max tape.fetch 422 421 0 (by rfl) (by decide) p421 (by decide) p0
 
-private def e423 : MathExpr := MathExpr.rational (ScaledGrid.rational (118747008033135862104049392658197995347044519116800000000000000000000 : Int))
+private def e423 : MathExpr := MathExpr.rational ((13 : ℚ) / (1 : ℚ))
 private theorem p423 : expression tape.fetch 423 = e423 :=
-  at_literal tape.fetch 423 0 0 (118747008033135862104049392658197995347044519116800000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 423 0 0 (118747008033135862104049392658197995347044519116800000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (118747008033135862104049392658197995347044519116800000000000000000000 : Int) (13 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e424 : MathExpr := MathExpr.binary .mul e423 e16
 private theorem p424 : expression tape.fetch 424 = e424 :=
@@ -1891,9 +1944,10 @@ private def e453 : MathExpr := MathExpr.binary .max e452 e0
 private theorem p453 : expression tape.fetch 453 = e453 :=
   at_max tape.fetch 453 452 0 (by rfl) (by decide) p452 (by decide) p0
 
-private def e454 : MathExpr := MathExpr.rational (ScaledGrid.rational (127881393266454005342822422862674764219894097510400000000000000000000 : Int))
+private def e454 : MathExpr := MathExpr.rational ((14 : ℚ) / (1 : ℚ))
 private theorem p454 : expression tape.fetch 454 = e454 :=
-  at_literal tape.fetch 454 0 0 (127881393266454005342822422862674764219894097510400000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 454 0 0 (127881393266454005342822422862674764219894097510400000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (127881393266454005342822422862674764219894097510400000000000000000000 : Int) (14 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e455 : MathExpr := MathExpr.binary .mul e454 e16
 private theorem p455 : expression tape.fetch 455 = e455 :=
@@ -2015,9 +2069,10 @@ private def e484 : MathExpr := MathExpr.binary .max e483 e0
 private theorem p484 : expression tape.fetch 484 = e484 :=
   at_max tape.fetch 484 483 0 (by rfl) (by decide) p483 (by decide) p0
 
-private def e485 : MathExpr := MathExpr.rational (ScaledGrid.rational (137015778499772148581595453067151533092743675904000000000000000000000 : Int))
+private def e485 : MathExpr := MathExpr.rational ((15 : ℚ) / (1 : ℚ))
 private theorem p485 : expression tape.fetch 485 = e485 :=
-  at_literal tape.fetch 485 0 0 (137015778499772148581595453067151533092743675904000000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 485 0 0 (137015778499772148581595453067151533092743675904000000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (137015778499772148581595453067151533092743675904000000000000000000000 : Int) (15 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e486 : MathExpr := MathExpr.binary .mul e485 e16
 private theorem p486 : expression tape.fetch 486 = e486 :=
@@ -2091,9 +2146,10 @@ private def e503 : MathExpr := MathExpr.binary .max e502 e0
 private theorem p503 : expression tape.fetch 503 = e503 :=
   at_max tape.fetch 503 502 0 (by rfl) (by decide) p502 (by decide) p0
 
-private def e504 : MathExpr := MathExpr.rational (ScaledGrid.rational (146150163733090291820368483271628301965593254297600000000000000000000 : Int))
+private def e504 : MathExpr := MathExpr.rational ((16 : ℚ) / (1 : ℚ))
 private theorem p504 : expression tape.fetch 504 = e504 :=
-  at_literal tape.fetch 504 0 0 (146150163733090291820368483271628301965593254297600000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 504 0 0 (146150163733090291820368483271628301965593254297600000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (146150163733090291820368483271628301965593254297600000000000000000000 : Int) (16 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e505 : MathExpr := MathExpr.binary .mul e504 e16
 private theorem p505 : expression tape.fetch 505 = e505 :=
@@ -2135,9 +2191,10 @@ private def e514 : MathExpr := MathExpr.binary .add e495 e513
 private theorem p514 : expression tape.fetch 514 = e514 :=
   at_add tape.fetch 514 495 513 (by rfl) (by decide) p495 (by decide) p513
 
-private def e515 : MathExpr := MathExpr.rational (ScaledGrid.rational (12788139326645400534282242286267476421989409751040000000000000000000000 : Int))
+private def e515 : MathExpr := MathExpr.rational ((1400 : ℚ) / (1 : ℚ))
 private theorem p515 : expression tape.fetch 515 = e515 :=
-  at_literal tape.fetch 515 0 0 (12788139326645400534282242286267476421989409751040000000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 515 0 0 (12788139326645400534282242286267476421989409751040000000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (12788139326645400534282242286267476421989409751040000000000000000000000 : Int) (1400 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e516 : MathExpr := MathExpr.varRef 4
 private theorem p516 : expression tape.fetch 516 = e516 :=
@@ -2171,9 +2228,10 @@ private def e523 : MathExpr := MathExpr.binary .mul e521 e522
 private theorem p523 : expression tape.fetch 523 = e523 :=
   at_mul tape.fetch 523 521 522 (by rfl) (by decide) p521 (by decide) p522
 
-private def e524 : MathExpr := MathExpr.rational (ScaledGrid.rational (200956475132999151253006664498488915202690724659200000000000000000000 : Int))
+private def e524 : MathExpr := MathExpr.rational ((22 : ℚ) / (1 : ℚ))
 private theorem p524 : expression tape.fetch 524 = e524 :=
-  at_literal tape.fetch 524 0 0 (200956475132999151253006664498488915202690724659200000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 524 0 0 (200956475132999151253006664498488915202690724659200000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (200956475132999151253006664498488915202690724659200000000000000000000 : Int) (22 : Int) (1 : Int) (by decide) (by decide)))
 
 private def e525 : MathExpr := MathExpr.binary .add e0 e524
 private theorem p525 : expression tape.fetch 525 = e525 :=
@@ -2183,9 +2241,10 @@ private def e526 : MathExpr := MathExpr.binary .mul e523 e525
 private theorem p526 : expression tape.fetch 526 = e526 :=
   at_mul tape.fetch 526 523 525 (by rfl) (by decide) p523 (by decide) p525
 
-private def e527 : MathExpr := MathExpr.rational (ScaledGrid.rational (11417981541647679048466287755595961091061972992000000000000000000000 : Int))
+private def e527 : MathExpr := MathExpr.rational ((5 : ℚ) / (4 : ℚ))
 private theorem p527 : expression tape.fetch 527 = e527 :=
-  at_literal tape.fetch 527 0 0 (11417981541647679048466287755595961091061972992000000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 527 0 0 (11417981541647679048466287755595961091061972992000000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (11417981541647679048466287755595961091061972992000000000000000000000 : Int) (5 : Int) (4 : Int) (by decide) (by decide)))
 
 private def e528 : MathExpr := MathExpr.binary .add e0 e361
 private theorem p528 : expression tape.fetch 528 = e528 :=
@@ -2215,9 +2274,10 @@ private def e534 : MathExpr := MathExpr.binary .mul e526 e533
 private theorem p534 : expression tape.fetch 534 = e534 :=
   at_mul tape.fetch 534 526 533 (by rfl) (by decide) p526 (by decide) p533
 
-private def e535 : MathExpr := MathExpr.rational (ScaledGrid.rational (3242706757827940849764425722589252949861600329728000000000000000000 : Int))
+private def e535 : MathExpr := MathExpr.rational ((71 : ℚ) / (200 : ℚ))
 private theorem p535 : expression tape.fetch 535 = e535 :=
-  at_literal tape.fetch 535 0 0 (3242706757827940849764425722589252949861600329728000000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 535 0 0 (3242706757827940849764425722589252949861600329728000000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (3242706757827940849764425722589252949861600329728000000000000000000 : Int) (71 : Int) (200 : Int) (by decide) (by decide)))
 
 private def e536 : MathExpr := MathExpr.unary .inv e535
 private theorem p536 : expression tape.fetch 536 = e536 :=
@@ -2655,9 +2715,10 @@ private def e644 : MathExpr := MathExpr.binary .min e638 e643
 private theorem p644 : expression tape.fetch 644 = e644 :=
   at_min tape.fetch 644 638 643 (by rfl) (by decide) p638 (by decide) p643
 
-private def e645 : MathExpr := MathExpr.rational (ScaledGrid.rational (876900982398541750922210899629769811793559525785600000000000000000 : Int))
+private def e645 : MathExpr := MathExpr.rational ((12 : ℚ) / (125 : ℚ))
 private theorem p645 : expression tape.fetch 645 = e645 :=
-  at_literal tape.fetch 645 0 0 (876900982398541750922210899629769811793559525785600000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 645 0 0 (876900982398541750922210899629769811793559525785600000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (876900982398541750922210899629769811793559525785600000000000000000 : Int) (12 : Int) (125 : Int) (by decide) (by decide)))
 
 private def e646 : MathExpr := MathExpr.unary .inv e628
 private theorem p646 : expression tape.fetch 646 = e646 :=
@@ -2687,9 +2748,10 @@ private def e652 : MathExpr := MathExpr.binary .min e645 e651
 private theorem p652 : expression tape.fetch 652 = e652 :=
   at_min tape.fetch 652 645 651 (by rfl) (by decide) p645 (by decide) p651
 
-private def e653 : MathExpr := MathExpr.rational (ScaledGrid.rational (27403155699954429716319090613430306618548735180800000000000000000 : Int))
+private def e653 : MathExpr := MathExpr.rational ((3 : ℚ) / (1000 : ℚ))
 private theorem p653 : expression tape.fetch 653 = e653 :=
-  at_literal tape.fetch 653 0 0 (27403155699954429716319090613430306618548735180800000000000000000 : Int) (by rfl)
+  (at_literal tape.fetch 653 0 0 (27403155699954429716319090613430306618548735180800000000000000000 : Int) (by rfl)).trans
+    (formula_rational_congr (scaled_literal_fraction (27403155699954429716319090613430306618548735180800000000000000000 : Int) (3 : Int) (1000 : Int) (by decide) (by decide)))
 
 private def e654 : MathExpr := MathExpr.binary .add e652 e653
 private theorem p654 : expression tape.fetch 654 = e654 :=
@@ -2703,7 +2765,8 @@ private def e656 : MathExpr := MathExpr.binary .add e654 e655
 private theorem p656 : expression tape.fetch 656 = e656 :=
   at_add tape.fetch 656 654 655 (by rfl) (by decide) p654 (by decide) p655
 
-theorem formula : expression tape.fetch 656 = profilePriceExpr 16 false :=
-  p656.trans (by decide +kernel)
+theorem formula : expression tape.fetch 656 = profilePriceExpr 16 false := by
+  refine p656.trans ?_
+  certify_profile_formula
 #print axioms formula
 end ProfileTape16positive
