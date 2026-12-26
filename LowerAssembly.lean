@@ -10,7 +10,7 @@ open MeasureTheory Real TernaryGoldbach GoldbachEnergy GoldbachRoute
 namespace GoldbachFinite
 
 theorem ternary_from_two_e19 (rh : RiemannHypothesis)
-    (bg : BinaryGoldbachUpTo 367287591936)
+    (bg : BinaryGoldbachUpTo 231996122112)
     (hmin : ∀ N : ℕ, Odd N → 2*10^19 ≤ N →
       ∀ u ∈ minorArcs N, ‖wave N u‖ ≤ 0.315*N/Real.log N)
     (hmaj : ∀ N : ℕ, Odd N → 2*10^19 ≤ N →

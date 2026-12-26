@@ -24,7 +24,7 @@ theorem large_from_numeric (rh : RiemannHypothesis)
 theorem ternary_of_numeric (rh : RiemannHypothesis)
     (grh : ∀ (d : ℕ) [NeZero d] (χ : DirichletCharacter ℂ d), χ.IsPrimitive →
       ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s=0 → s.re=1/2)
-    (bg : BinaryGoldbachUpTo 367287591936)
+    (bg : BinaryGoldbachUpTo 231996122112)
     (hnumeric : ∀ N : ℕ, Odd N → 2*10^19≤N → MinorBudgetAt N ∧ MajorBudgetAt N) : Statement := by
   apply statement_of_upTo_of_from (through_two_e19_of_rh rh bg)
   intro N ho hn

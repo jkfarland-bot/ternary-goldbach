@@ -1,0 +1,20 @@
+module
+
+public import ProductRange180456514562Interval
+public import ProductRange184751481858Interval
+public import ProductRange189046449154Interval
+public import ProductRange193341416450Interval
+public import ProductRange197636383746Interval
+public import ProductRange201931351042Interval
+public import ProductRange206226318338Interval
+public import ProductRange210521285634Interval
+public import ProductRange214816252930Interval
+public import ProductRange219111220226Interval
+public import ProductRange223406187522Interval
+public import ProductRange227701154818Interval
+
+@[expose] public section
+namespace SmallGoldbach.ProductExtension180456514560To231996122112
+theorem covered : SmallGoldbach.Covered 180456514562 231996122114 := (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange180456514562.covered (SmallGoldbach.join SmallGoldbach.ProductRange184751481858.covered SmallGoldbach.ProductRange189046449154.covered)) (SmallGoldbach.join SmallGoldbach.ProductRange193341416450.covered (SmallGoldbach.join SmallGoldbach.ProductRange197636383746.covered SmallGoldbach.ProductRange201931351042.covered))) (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange206226318338.covered (SmallGoldbach.join SmallGoldbach.ProductRange210521285634.covered SmallGoldbach.ProductRange214816252930.covered)) (SmallGoldbach.join SmallGoldbach.ProductRange219111220226.covered (SmallGoldbach.join SmallGoldbach.ProductRange223406187522.covered SmallGoldbach.ProductRange227701154818.covered))))
+#print axioms covered
+end SmallGoldbach.ProductExtension180456514560To231996122112
