@@ -294,4 +294,317 @@ theorem line_tri (hRH : RiemannHypothesis) {x : ℝ} (hx : 1e15 ≤ x) (hX : x �
   have := mul_le_mul_of_nonneg_left h2 hv0
   linarith
 
+/-! ### Tail, vertical and main terms -/
+
+theorem tail_tri {x : ℝ} (hx : 1e15 ≤ x) (hX : x ≤ 2e19) : ∀ j ∈ range 16384,
+    x * TailBH (-(4.4 * (0.25 / √x)) - j * ((24.6 / √x) / (16384:ℕ))) (0.25 / √x) 5e14 ≤ 1 := by
+  intro j hj
+  obtain ⟨hv0, hvlo, hvhi⟩ := sqrt_range_tri hx hX
+  have hx0 : 0 < x := by linarith
+  set v := √x
+  have hj' : (j:ℝ) ≤ 16384 := by have := Finset.mem_range.1 hj; exact_mod_cast this.le
+  have hjh0 : 0 ≤ (j:ℝ) * ((24.6 / v) / (16384:ℕ)) := by positivity
+  have hjh : (j:ℝ) * ((24.6 / v) / (16384:ℕ)) ≤ 24.6 / v := by
+    push_cast
+    calc (j:ℝ) * (24.6 / v / 16384) ≤ 16384 * (24.6 / v / 16384) :=
+          mul_le_mul_of_nonneg_right hj' (by positivity)
+      _ = 24.6 / v := by field_simp
+  have h1 : 4.4 * (0.25 / v) + 24.6 / v ≤ 1 := by
+    rw [show 4.4 * (0.25 / v) + 24.6 / v = 25.7 / v by ring, div_le_iff₀ hv0]; linarith
+  have h2 : 0 ≤ 4.4 * (0.25 / v) := by positivity
+  have habs : |-(4.4 * (0.25 / v)) - j * ((24.6 / v) / (16384:ℕ))| ≤ 1 := by
+    rw [abs_le]; constructor <;> linarith
+  have hdlo : 8e-14 ≤ 0.25 / v := by rw [le_div_iff₀ hv0]; linarith
+  have hdhi : 0.25 / v ≤ 1e-7 := by rw [div_le_iff₀ hv0]; linarith
+  exact high_le habs hdlo hdhi hx0.le (by linarith)
+
+private theorem contour_le : (2 / Real.log 2 + 4.8) * 82.6 * √(2 * π) / (2 * π) ≤ 253.3 := by
+  have hl := Real.log_two_gt_d9
+  have hpi := Real.pi_gt_d6
+  have hs : (2.5066 : ℝ) ≤ √(2 * π) := Real.le_sqrt_of_sq_le (by linarith only [hpi])
+  have hp : 0 < √(2 * π) := by positivity
+  have he : √(2 * π) / (2 * π) = 1 / √(2 * π) := by
+    rw [div_eq_div_iff (by positivity) hp.ne', one_mul, Real.mul_self_sqrt (by positivity)]
+  have hinv := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < 2.5066) hs
+  have hl' := div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 2)
+    (by norm_num : (0:ℝ) < 0.6931471803) hl.le
+  rw [mul_div_assoc, he]
+  calc
+    _ ≤ (2/(0.6931471803:ℝ)+4.8)*82.6*(1/2.5066) := by gcongr
+    _ ≤ _ := by norm_num
+
+theorem vertical_tri {x : ℝ} (hx : 1e15 ≤ x) (hX : x ≤ 2e19) :
+    x ^ (-(1/2):ℝ) * ((2 / Real.log 2 + 4.8) * 82.6 * Real.exp ((0.25 / √x) ^ 2 / 8) *
+      Etri (-(4.4 * (0.25 / √x))) (24.6 / √x) * (√(2 * π) / (0.25 / √x))) / (2 * π) ≤ 2100 := by
+  obtain ⟨hv0, hvlo, hvhi⟩ := sqrt_range_tri hx hX
+  have h0 : 0 < x := by linarith
+  have hs : x ^ (-(1/2):ℝ) = 1 / √x := by rw [Real.rpow_neg h0.le, ← Real.sqrt_eq_rpow, one_div]
+  rw [hs]
+  set v := √x
+  have small : ∀ c : ℝ, 0 ≤ c → c ≤ 3100 → Real.exp (c / v) ≤ 1.001 := fun c hc hc' =>
+    exp_small (by positivity) ((div_le_iff₀ hv0).2 (by linarith))
+  have hE : Etri (-(4.4 * (0.25 / v))) (24.6 / v) ≤ 2.002 * 1.001 := by
+    unfold Etri
+    rw [show -(-(4.4 * (0.25 / v)) / 2) = 0.55 / v by ring,
+      show -((-(4.4 * (0.25 / v)) - 24.6 / v) / 2) = 12.85 / v by ring,
+      show 24.6 / v / 2 = 12.3 / v by ring]
+    have h1 := small 0.55 (by norm_num) (by norm_num)
+    have h2 := small 12.85 (by norm_num) (by norm_num)
+    have h3 := small 12.3 (by norm_num) (by norm_num)
+    calc _ ≤ (1.001 + 1.001) * 1.001 := mul_le_mul (add_le_add h1 h2) h3 (by positivity) (by norm_num)
+      _ ≤ _ := by norm_num
+  have hδ : Real.exp ((0.25 / v) ^ 2 / 8) ≤ 1.001 := by
+    apply exp_small (by positivity)
+    have : 0.25 / v ≤ 0.01 := by rw [div_le_iff₀ hv0]; linarith
+    have h0 : 0 ≤ 0.25 / v := by positivity
+    nlinarith
+  have hE0 : 0 ≤ Etri (-(4.4 * (0.25 / v))) (24.6 / v) := by unfold Etri; positivity
+  have e : 1 / v * ((2 / Real.log 2 + 4.8) * 82.6 * Real.exp ((0.25 / v) ^ 2 / 8) *
+      Etri (-(4.4 * (0.25 / v))) (24.6 / v) * (√(2 * π) / (0.25 / v))) / (2 * π) =
+      ((2 / Real.log 2 + 4.8) * 82.6 * √(2 * π) / (2 * π)) * 4 *
+        (Real.exp ((0.25 / v) ^ 2 / 8) * Etri (-(4.4 * (0.25 / v))) (24.6 / v)) := by
+    field_simp; ring
+  rw [e]
+  have hp : Real.exp ((0.25 / v) ^ 2 / 8) * Etri (-(4.4 * (0.25 / v))) (24.6 / v) ≤
+      1.001 * (2.002 * 1.001) := mul_le_mul hδ hE hE0 (by norm_num)
+  calc _ ≤ 253.3 * 4 * (1.001 * (2.002 * 1.001)) :=
+        mul_le_mul (mul_le_mul_of_nonneg_right contour_le (by norm_num)) hp
+          (mul_nonneg (Real.exp_pos _).le hE0) (by norm_num)
+    _ ≤ 2100 := by norm_num
+
+theorem main_tri {x : ℝ} (hx : 1e15 ≤ x) (hX : x ≤ 2e19) :
+    24.599 * √x ≤ mainTri (-(4.4 * (0.25 / √x))) (24.6 / √x) ((24.6 / √x) / (16384:ℕ))
+      (0.25 / √x) 16384 * x := by
+  obtain ⟨hv0, hvlo, hvhi⟩ := sqrt_range_tri hx hX
+  have hxv : x = √x * √x := (Real.mul_self_sqrt (by linarith)).symm
+  set v := √x
+  set L := 24.6 / v with hLdef
+  have hL0 : 0 < L := by positivity
+  set c := (1 - 25.7 / v) * (L / (1 + L)) with hcdef
+  have hterm : ∀ j ∈ range 16384, c ≤ Real.exp ((0.25 / v) ^ 2 / 2) *
+      (Real.exp (-(4.4 * (0.25 / v)) - j * (L / (16384:ℕ))) -
+        Real.exp (-(4.4 * (0.25 / v)) - j * (L / (16384:ℕ)) - L)) := by
+    intro j hj
+    have hj' : (j:ℝ) ≤ 16384 := by have := Finset.mem_range.1 hj; exact_mod_cast this.le
+    have hjh : (j:ℝ) * (L / (16384:ℕ)) ≤ L := by
+      push_cast
+      calc (j:ℝ) * (L / 16384) ≤ 16384 * (L / 16384) :=
+            mul_le_mul_of_nonneg_right hj' (by positivity)
+        _ = L := by field_simp
+    set a := -(4.4 * (0.25 / v)) - j * (L / (16384:ℕ)) with hadef
+    have ha : 1 - 25.7 / v ≤ Real.exp a := by
+      have h1 := Real.add_one_le_exp a
+      have h2 : -(25.7 / v) ≤ a := by
+        rw [hadef, show 25.7 / v = 4.4 * (0.25 / v) + L by rw [hLdef]; ring]; linarith
+      linarith
+    have hexpL : Real.exp (-L) ≤ 1 / (1 + L) := by
+      rw [Real.exp_neg, ← one_div]
+      exact one_div_le_one_div_of_le (by positivity) (by linarith [Real.add_one_le_exp L])
+    have e : Real.exp (a - L) = Real.exp a * Real.exp (-L) := by
+      rw [sub_eq_add_neg, Real.exp_add]
+    have hfrac : L / (1 + L) = 1 - 1 / (1 + L) := by field_simp; ring
+    have hea := Real.exp_pos a
+    have hdiff : Real.exp a * (L / (1 + L)) ≤ Real.exp a - Real.exp (a - L) := by
+      rw [e, hfrac]; nlinarith
+    have hc1 : c ≤ Real.exp a * (L / (1 + L)) := mul_le_mul_of_nonneg_right ha (by positivity)
+    have h1 : 1 ≤ Real.exp ((0.25 / v) ^ 2 / 2) := Real.one_le_exp (by positivity)
+    have hd0 : 0 ≤ Real.exp a - Real.exp (a - L) := le_trans (by positivity) hdiff
+    nlinarith
+  have hsum := Finset.sum_le_sum hterm
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
+  unfold mainTri
+  have key : 24.599 * v ≤ c * (v * v) := by
+    have e : c * (v * v) = 24.6 * v * (v - 25.7) / (v + 24.6) := by
+      rw [hcdef, hLdef]; field_simp
+    rw [e, le_div_iff₀ (by linarith)]; nlinarith
+  have hc : c ≤ (∑ j ∈ range 16384, Real.exp ((0.25 / v) ^ 2 / 2) *
+      (Real.exp (-(4.4 * (0.25 / v)) - j * (L / (16384:ℕ))) -
+        Real.exp (-(4.4 * (0.25 / v)) - j * (L / (16384:ℕ)) - L))) / (16384:ℕ) := by
+    rw [le_div_iff₀ (by norm_num)]; push_cast at hsum ⊢; linarith
+  rw [hxv]
+  calc 24.599 * v ≤ c * (v * v) := key
+    _ ≤ _ := mul_le_mul_of_nonneg_right hc (by positivity)
+
+/-! ### Leak outside the window -/
+
+theorem gsm_shift {a b δ u c : ℝ} (hu : 0 < u) :
+    gsm (a - c) (b - c) δ u = gsm a b δ (u * Real.exp c) := by
+  unfold gsm
+  rw [Real.log_mul hu.ne' (Real.exp_pos c).ne', Real.log_exp]
+  ring_nf
+
+private theorem exp_967_lower : (15800 : ℝ) ≤ Real.exp 9.67 := by
+  have h := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 9.67) 30
+  norm_num [Finset.sum_range_succ, Nat.factorial] at h
+  linarith only [h]
+
+theorem leak_tri {x : ℝ} (hx : 1e15 ≤ x) (hX : x ≤ 2e19) :
+    let f := fun n : ℕ => Λ n * tri (-(4.4 * (0.25 / √x))) (24.6 / √x) ((24.6 / √x) / (16384:ℕ))
+      (0.25 / √x) 16384 (n / x)
+    (∑' n, f n) - ∑ n ∈ Finset.Ioc ⌊x * Real.exp (-(51.4 / √x))⌋₊ ⌊x⌋₊, f n ≤ 0.197 * √x := by
+  intro f
+  obtain ⟨hv0, hvlo, hvhi⟩ := sqrt_range_tri hx hX
+  have hx0 : 0 < x := by linarith
+  have hxv : x = √x * √x := (Real.mul_self_sqrt hx0.le).symm
+  set v := √x
+  set L := 24.6 / v with hLdef
+  set δ := 0.25 / v with hδdef
+  set h := L / (16384:ℕ) with hhdef
+  have hL0 : 0 < L := by positivity
+  have hδ0 : 0 < δ := by positivity
+  have hh0 : 0 ≤ h := by positivity
+  have hδ1 : δ ≤ 1 := by rw [hδdef, div_le_iff₀ hv0]; linarith
+  set W := Finset.Ioc ⌊x * Real.exp (-(51.4 / v))⌋₊ ⌊x⌋₊
+  let fj : ℕ → ℕ → ℝ := fun j n =>
+    Λ n * gsm (-(4.4 * δ) - j * h) (-(4.4 * δ) - j * h - L) δ (n / x)
+  have hf : f = fun n => (∑ j ∈ range 16384, fj j n) / (16384:ℕ) := by
+    funext n; simp only [f, fj, tri]; rw [mul_div_assoc', Finset.mul_sum]
+  have hsumm : ∀ j ∈ range 16384, Summable (fj j) := fun j _ =>
+    summable_gsm hδ0 (by linarith) hx0
+  have ht : ∑' n, f n = (∑ j ∈ range 16384, ∑' n, fj j n) / (16384:ℕ) := by
+    rw [hf, tsum_div_const, Summable.tsum_finsetSum hsumm]
+  have hw : ∑ n ∈ W, f n = (∑ j ∈ range 16384, ∑ n ∈ W, fj j n) / (16384:ℕ) := by
+    rw [hf, ← Finset.sum_div, Finset.sum_comm]
+  rw [ht, hw, ← sub_div, ← Finset.sum_sub_distrib, div_le_iff₀ (by norm_num)]
+  have hper : ∀ j ∈ range 16384, (∑' n, fj j n) - ∑ n ∈ W, fj j n ≤ 0.197 * v := by
+    intro j hj
+    have hj' : (j:ℝ) ≤ 16384 := by have := Finset.mem_range.1 hj; exact_mod_cast this.le
+    have hjh0 : 0 ≤ (j:ℝ) * h := mul_nonneg (Nat.cast_nonneg _) hh0
+    have hjh : (j:ℝ) * h ≤ L := by
+      rw [hhdef]; push_cast
+      calc (j:ℝ) * (L / 16384) ≤ 16384 * (L / 16384) :=
+            mul_le_mul_of_nonneg_right hj' (by positivity)
+        _ = L := by field_simp
+    set xj := x * Real.exp (-(j * h)) with hxjdef
+    have hxj0 : 0 < xj := by positivity
+    have hxj : xj ≤ x :=
+      mul_le_of_le_one_right hx0.le (Real.exp_le_one_iff.2 (by linarith))
+    set g := fun n : ℕ => Λ n * gsm (-(4.4 * δ)) (-(4.4 * δ) - L) δ (n / xj) with hgdef
+    have hfg : fj j = g := by
+      funext n
+      simp only [fj, g]
+      rcases Nat.eq_zero_or_pos n with rfl | hn
+      · simp
+      · have hu : (0:ℝ) < n / x := by positivity
+        rw [show -(4.4 * δ) - j * h - L = (-(4.4 * δ) - L) - j * h by ring, gsm_shift hu]
+        congr 2
+        rw [hxjdef, Real.exp_neg]; field_simp
+    rw [hfg]
+    have hg0 : ∀ n, 0 ≤ g n := fun n =>
+      mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (gsm_nonneg hδ0 (by linarith) _)
+    set l := xj * Real.exp (-(4.4 * δ) - L - 4.4 * δ) with hldef
+    have hlx : x * Real.exp (-(51.4 / v)) ≤ l := by
+      rw [hldef, hxjdef, mul_assoc, ← Real.exp_add]
+      apply mul_le_mul_of_nonneg_left _ hx0.le
+      apply Real.exp_le_exp.2
+      have e : 51.4 / v = 2 * L + 8.8 * δ := by rw [hLdef, hδdef]; ring
+      rw [e]; linarith
+    have hsub : Finset.Ioc ⌊l⌋₊ ⌊xj⌋₊ ⊆ W :=
+      Finset.Ioc_subset_Ioc (Nat.floor_mono hlx) (Nat.floor_mono hxj)
+    have h1 : (∑' n, g n) - ∑ n ∈ W, g n ≤ (∑' n, g n) - ∑ n ∈ Finset.Ioc ⌊l⌋₊ ⌊xj⌋₊, g n :=
+      sub_le_sub_left (Finset.sum_le_sum_of_subset_of_nonneg hsub fun n _ _ => hg0 n) _
+    have h2 := GrhGoldbach.LocalLeak.diff_sum_le_exterior (f := g) (by simp [g]) hg0
+      (l := l) (u := xj) (by positivity) hxj0.le
+    have hlog : Real.log xj ≤ 63 := by
+      have hl := Real.log_le_log hxj0 (show xj ≤ 10 ^ 27 by linarith)
+      rw [Real.log_pow, Real.log_ten_eq] at hl
+      norm_num only [Nat.cast_ofNat] at hl
+      linarith only [hl, Real.log_two_lt_d9, Real.log_five_lt_d9]
+    have h3 := GrhGoldbach.LocalLeak.gaussian_leak_tsum (x := xj) (w := L) (δ := δ) (K := 4.4)
+      hxj0 hlog hL0.le hδ0 (by linarith)
+    have hex : 2 * δ ^ 2 - (4.4 - 2 * δ) ^ 2 / 2 ≤ -9.67 := by
+      have : δ ≤ 0.0000001 := by rw [hδdef, div_le_iff₀ hv0]; linarith
+      nlinarith
+    have hfactor : Real.exp (2 * δ ^ 2 - (4.4 - 2 * δ) ^ 2 / 2) ≤ 1 / 15800 := by
+      refine (Real.exp_le_exp.mpr hex).trans ?_
+      rw [Real.exp_neg, one_div]
+      exact inv_anti₀ (by norm_num) exp_967_lower
+    have hxL : xj * L ≤ 24.6 * v := by
+      calc xj * L ≤ x * L := mul_le_mul_of_nonneg_right hxj hL0.le
+        _ = 24.6 * v := by rw [hxv, hLdef]; field_simp
+    have h4 : 126 * (xj * L + 1) * Real.exp (2 * δ ^ 2 - (4.4 - 2 * δ) ^ 2 / 2) ≤ 0.197 * v := by
+      calc _ ≤ 126 * (24.6 * v + 1) * (1 / 15800) :=
+            mul_le_mul (by linarith) hfactor (Real.exp_pos _).le (by positivity)
+        _ ≤ _ := by linarith
+    exact h1.trans (h2.trans (h3.trans h4))
+  calc _ ≤ ∑ _j ∈ range 16384, 0.197 * v := Finset.sum_le_sum hper
+    _ = 0.197 * v * (16384:ℕ) := by simp [mul_comm]
+
+/-! ### Prime extraction -/
+
+theorem nonprime_mass_tri {x : ℝ} (hlo : 10^15 ≤ x) (hhi : x ≤ 10^27)
+    (w : ℕ → ℝ) (hw : ∀ n, w n ≤ 1) :
+    ∑ n ∈ (Finset.Ioc ⌊x * Real.exp (-(51.4 / √x))⌋₊ ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+      Λ n * w n ≤ 362880 := by
+  have hbig := GrhGoldbach.LocalPowers.gaussian_nonprime_mass_le hlo hhi (fun _ => 1)
+    (fun _ => le_rfl)
+  simp only [mul_one] at hbig
+  have hx : 0 < x := lt_of_lt_of_le (by norm_num) hlo
+  have hv : 0 < √x := Real.sqrt_pos.2 hx
+  have hA : ⌊x * Real.exp (-(126.2 / √x))⌋₊ ≤ ⌊x * Real.exp (-(51.4 / √x))⌋₊ := by
+    apply Nat.floor_mono
+    apply mul_le_mul_of_nonneg_left _ hx.le
+    apply Real.exp_le_exp.2
+    apply neg_le_neg
+    exact div_le_div_of_nonneg_right (by norm_num) hv.le
+  calc _ ≤ ∑ n ∈ (Finset.Ioc ⌊x * Real.exp (-(51.4 / √x))⌋₊ ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+        Λ n :=
+        sum_le_sum fun n _ => mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg (hw n)
+    _ ≤ ∑ n ∈ (Finset.Ioc ⌊x * Real.exp (-(126.2 / √x))⌋₊ ⌊x⌋₊).filter (fun n => ¬ n.Prime),
+        Λ n :=
+        sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ (Finset.Ioc_subset_Ioc_left hA))
+          fun n _ _ => ArithmeticFunction.vonMangoldt_nonneg
+    _ ≤ _ := hbig
+
+theorem prime_of_inner_mass_tri {x : ℝ} (hx : 10^15 ≤ x) (hX : x ≤ 10^27)
+    (w : ℕ → ℝ) (hw : ∀ n, w n ≤ 1)
+    (hm : 362880 <
+      ∑ n ∈ Finset.Ioc ⌊x * Real.exp (-(51.4 / √x))⌋₊ ⌊x⌋₊, Λ n * w n) :
+    ∃ p : ℕ, p.Prime ∧ x - 51.4 * √x < p ∧ (p : ℝ) ≤ x := by
+  have h0 : 0 < x := by linarith only [hx]
+  have hv := Real.sqrt_pos.2 h0
+  let A := ⌊x * Real.exp (-(51.4 / √x))⌋₊
+  let B := ⌊x⌋₊
+  have hnon := nonprime_mass_tri hx hX w hw
+  have hex : ∃ p ∈ Finset.Ioc A B, Nat.Prime p := by
+    by_contra! h
+    have heq : (Finset.Ioc A B).filter (fun n => ¬ n.Prime) = Finset.Ioc A B :=
+      Finset.filter_true_of_mem h
+    change ∑ n ∈ (Finset.Ioc A B).filter (fun n => ¬n.Prime), Λ n * w n ≤ _ at hnon
+    rw [heq] at hnon
+    exact (not_lt_of_ge hnon) hm
+  obtain ⟨p, hpm, hpp⟩ := hex
+  obtain ⟨ha, hb⟩ := Finset.mem_Ioc.mp hpm
+  have hl := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-(51.4 / √x))) h0.le
+  have hre : x * (-(51.4 / √x) + 1) = x - 51.4 * √x := by
+    field_simp [hv.ne']
+    nlinarith only [Real.sq_sqrt h0.le]
+  rw [hre] at hl
+  have ha' : x * Real.exp (-(51.4 / √x)) < p := (Nat.floor_lt (by positivity)).mp ha
+  exact ⟨p, hpp, hl.trans_lt ha', (Nat.le_floor_iff h0.le).mp hb⟩
+
+/-- Every `x ∈ [10^15, 2·10^19]` has a prime in `(x - 51.4·√x, x]` under RH. -/
+theorem exists_prime_in_sqrt_interval_tri (hRH : RiemannHypothesis) {x : ℝ}
+    (hx : 1e15 ≤ x) (hX : x ≤ 2e19) :
+    ∃ p : ℕ, p.Prime ∧ x - 51.4 * √x < p ∧ (p : ℝ) ≤ x := by
+  obtain ⟨hv0, hvlo, hvhi⟩ := sqrt_range_tri hx hX
+  have hδ0 : 0 < 0.25 / √x := by positivity
+  have hL0 : 0 < 24.6 / √x := by positivity
+  have ha : -(4.4 * (0.25 / √x)) ≤ 0 := neg_nonpos.mpr (by positivity)
+  have hres := tsum_tri_err (N := 16384) (H := 5e14) (by norm_num) (rhBelow_of_full_rh hRH _)
+    hδ0 hL0 ha (by linarith) (line_tri hRH hx hX) (tail_tri hx hX) zero_le_one
+  have hleft := (abs_le.1 hres).1
+  have hvert := vertical_tri hx hX
+  have hmain := main_tri hx hX
+  have hleak := leak_tri hx hX
+  dsimp only at hleak
+  have hx' : 10^15 ≤ x := by norm_num at hx ⊢; exact hx
+  have hX' : x ≤ 10^27 := by norm_num at hX ⊢; linarith
+  apply prime_of_inner_mass_tri hx' hX'
+    (fun n => tri (-(4.4 * (0.25 / √x))) (24.6 / √x) ((24.6 / √x) / (16384:ℕ)) (0.25 / √x) 16384 (n / x))
+    (fun n => tri_le_one (by norm_num) hδ0 hL0.le _)
+  linarith
+
+#print axioms exists_prime_in_sqrt_interval_tri
+
 end GrhGoldbach.TriGap
