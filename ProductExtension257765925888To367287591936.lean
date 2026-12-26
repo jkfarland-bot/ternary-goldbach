@@ -1,0 +1,38 @@
+module
+
+public import ProductRange257765925890Interval
+public import ProductRange262060893186Interval
+public import ProductRange266355860482Interval
+public import ProductRange267429602306Interval
+public import ProductRange267966473218Interval
+public import ProductRange268503344130Interval
+public import ProductRange269040215042Interval
+public import ProductRange273335182338Interval
+public import ProductRange277630149634Interval
+public import ProductRange281925116930Interval
+public import ProductRange286220084226Interval
+public import ProductRange290515051522Interval
+public import ProductRange294810018818Interval
+public import ProductRange299104986114Interval
+public import ProductRange303399953410Interval
+public import ProductRange307694920706Interval
+public import ProductRange311989888002Interval
+public import ProductRange316284855298Interval
+public import ProductRange320579822594Interval
+public import ProductRange324874789890Interval
+public import ProductRange329169757186Interval
+public import ProductRange332390982658Interval
+public import ProductRange332927853570Interval
+public import ProductRange337222820866Interval
+public import ProductRange341517788162Interval
+public import ProductRange345812755458Interval
+public import ProductRange350107722754Interval
+public import ProductRange354402690050Interval
+public import ProductRange358697657346Interval
+public import ProductRange362992624642Interval
+
+@[expose] public section
+namespace SmallGoldbach.ProductExtension257765925888To367287591936
+theorem covered : SmallGoldbach.Covered 257765925890 367287591938 := (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange257765925890.covered (SmallGoldbach.join SmallGoldbach.ProductRange262060893186.covered SmallGoldbach.ProductRange266355860482.covered)) (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange267429602306.covered SmallGoldbach.ProductRange267966473218.covered) (SmallGoldbach.join SmallGoldbach.ProductRange268503344130.covered SmallGoldbach.ProductRange269040215042.covered))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange273335182338.covered SmallGoldbach.ProductRange277630149634.covered) (SmallGoldbach.join SmallGoldbach.ProductRange281925116930.covered SmallGoldbach.ProductRange286220084226.covered)) (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange290515051522.covered SmallGoldbach.ProductRange294810018818.covered) (SmallGoldbach.join SmallGoldbach.ProductRange299104986114.covered SmallGoldbach.ProductRange303399953410.covered)))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange307694920706.covered (SmallGoldbach.join SmallGoldbach.ProductRange311989888002.covered SmallGoldbach.ProductRange316284855298.covered)) (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange320579822594.covered SmallGoldbach.ProductRange324874789890.covered) (SmallGoldbach.join SmallGoldbach.ProductRange329169757186.covered SmallGoldbach.ProductRange332390982658.covered))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange332927853570.covered SmallGoldbach.ProductRange337222820866.covered) (SmallGoldbach.join SmallGoldbach.ProductRange341517788162.covered SmallGoldbach.ProductRange345812755458.covered)) (SmallGoldbach.join (SmallGoldbach.join SmallGoldbach.ProductRange350107722754.covered SmallGoldbach.ProductRange354402690050.covered) (SmallGoldbach.join SmallGoldbach.ProductRange358697657346.covered SmallGoldbach.ProductRange362992624642.covered)))))
+#print axioms covered
+end SmallGoldbach.ProductExtension257765925888To367287591936

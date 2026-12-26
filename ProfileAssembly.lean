@@ -10,7 +10,7 @@ namespace GoldbachFinite
 theorem ternary_of_profiles (rh : RiemannHypothesis)
     (grh : ∀ (d : ℕ) [NeZero d] (χ : DirichletCharacter ℂ d), χ.IsPrimitive →
       ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s=0 → s.re=1/2)
-    (bg : BinaryGoldbachUpTo 564383557524)
+    (bg : BinaryGoldbachUpTo 367287591936)
     (v0 : PriceRows 44.44 46.052 30 1 100000000 pieces0)
     (v1 : PriceRows 44.44 46.052 30 100000000 4047962620 pieces1)
     (v2 : PriceRows 46.05 56 70 1 100000000 pieces2)
